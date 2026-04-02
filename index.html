@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>AWD project </title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Job Portal</title>
+    <style>
+        /* CSS STYLES */
+        :root {
+            --primary: #2563eb;
+            --secondary: #64748b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            color: #1e293b;
+        }
+
+        header {
+            background: white;
+            padding: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .filter-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 16px; /* Prevents zoom on iPhone */
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 20px;
+        }
+
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100%, 1fr));
+            gap: 15px;
+        }
+
+        .job-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .logo-placeholder {
+            width: 45px;
+            height: 45px;
+            background: #cbd5e1;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .job-title { margin: 0; font-size: 1.2rem; color: var(--primary); }
+        .company-name { margin: 5px 0; font-weight: 600; }
+        .details { font-size: 0.9rem; color: var(--secondary); }
+
+        .save-btn {
+            margin-top: 15px;
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .saved-section {
+            background: #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+        }
+
+        .saved-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        /* Tablet/Desktop adjustments */
+        @media (min-width: 768px) {
+            .filter-bar { flex-direction: row; }
+            .container { flex-direction: row; }
+            .job-grid { grid-template-columns: repeat(2, 1fr); flex: 2; }
+            .saved-section { flex: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="filter-bar">
+            <input type="text" id="searchInput" placeholder="Search jobs...">
+            <select id="companyFilter">
+                <option value="">All Companies</option>
+                <option value="Google">Google</option>
+                <option value="Meta">Meta</option>
+                <option value="Apple">Apple</option>
+            </select>
+            <select id="roleFilter">
+                <option value="">All Roles</option>
+                <option value="Frontend">Frontend</option>
+                <option value="Backend">Backend</option>
+                <option value="Design">Design</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="container">
+        <section id="jobList" class="job-grid">
+            </section>
+
+        <aside class="saved-section">
+            <h3>📌 Saved Jobs (<span id="savedCount">0</span>)</h3>
+            <div id="savedJobsList"></div>
+        </aside>
+    </main>
+
+    <script>
+        // JAVASCRIPT LOGIC
+        const jobs = [
+            { id: 1, title: "Frontend Developer", company: "Google", salary: "$140k", location: "Remote", role: "Frontend" },
+            { id: 2, title: "Backend Engineer", company: "Meta", salary: "$155k", location: "Menlo Park", role: "Backend" },
+            { id: 3, title: "UI/UX Designer", company: "Apple", salary: "$130k", location: "Cupertino", role: "Design" },
+            { id: 4, title: "React Specialist", company: "Google", salary: "$160k", location: "New York", role: "Frontend" },
+            { id: 5, title: "Node.js Expert", company: "Amazon", salary: "$145k", location: "Remote", role: "Backend" }
+        ];
+
+        let savedJobs = [];
+
+        const jobList = document.getElementById('jobList');
+        const savedJobsList = document.getElementById('savedJobsList');
+        const savedCount = document.getElementById('savedCount');
+
+        function renderJobs(data) {
+            jobList.innerHTML = data.map(job => `
+                <div class="job-card">
+                    <div class="logo-placeholder">${job.company[0]}</div>
+                    <h3 class="job-title">${job.title}</h3>
+                    <p class="company-name">${job.company}</p>
+                    <p class="details">📍 ${job.location} | 💰 ${job.salary}</p>
+                    <button class="save-btn" onclick="saveJob(${job.id})">Bookmark Job</button>
+                </div>
+            `).join('');
+        }
+
+        window.saveJob = (id) => {
+            const job = jobs.find(j => j.id === id);
+            if (job && !savedJobs.some(j => j.id === id)) {
+                savedJobs.push(job);
+                updateSavedUI();
+            }
+        };
+
+        function updateSavedUI() {
+            savedCount.innerText = savedJobs.length;
+            savedJobsList.innerHTML = savedJobs.map(job => `
+                <div class="saved-item">
+                    <strong>${job.title}</strong><br>
+                    <small>${job.company}</small>
+                </div>
+            `).join('');
+        }
+
+        function filterJobs() {
+            const s = document.getElementById('searchInput').value.toLowerCase();
+            const c = document.getElementById('companyFilter').value;
+            const r = document.getElementById('roleFilter').value;
+
+            const filtered = jobs.filter(j => {
+                return j.title.toLowerCase().includes(s) &&
+                       (c === "" || j.company === c) &&
+                       (r === "" || j.role === r);
+            });
+            renderJobs(filtered);
+        }
+
+        // Listeners
+        document.getElementById('searchInput').addEventListener('input', filterJobs);
+        document.getElementById('companyFilter').addEventListener('change', filterJobs);
+        document.getElementById('roleFilter').addEventListener('change', filterJobs);
+
+        // Initial Load
+        renderJobs(jobs);
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
